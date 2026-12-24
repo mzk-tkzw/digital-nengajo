@@ -1,0 +1,1691 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Happy New Year! — 2026 to 2027 Greeting Card</title>
+<meta name="description" content="A cute animated New Year's card: a horse passes the baton to a sheep, welcoming 2027. Tap anywhere to play.">
+<meta name="theme-color" content="#AEDCFF">
+<meta property="og:title" content="Happy New Year! 2026 → 2027">
+<meta property="og:description" content="Tap the card and watch the horse pass the New Year baton to the sheep.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+
+  html, body { height: 100%; }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    font-family: "Fredoka", system-ui, -apple-system, "Segoe UI", sans-serif;
+    background:
+      radial-gradient(9px 9px at 12% 22%, rgba(255,255,255,.9) 50%, transparent 51%),
+      radial-gradient(6px 6px at 82% 14%, rgba(255,255,255,.8) 50%, transparent 51%),
+      radial-gradient(7px 7px at 68% 78%, rgba(255,255,255,.75) 50%, transparent 51%),
+      radial-gradient(5px 5px at 28% 84%, rgba(255,255,255,.8) 50%, transparent 51%),
+      radial-gradient(5px 5px at 44% 8%, rgba(255,255,255,.7) 50%, transparent 51%),
+      linear-gradient(168deg, #8FC8F5 0%, #B9DFFB 42%, #E3F3FF 72%, #FFF1D8 100%);
+    overflow: hidden;
+  }
+
+  .card {
+    container-type: inline-size;
+    position: relative;
+    width: min(94vw, calc((100dvh - 32px) * 0.8), 500px);
+    aspect-ratio: 4 / 5;
+    border-radius: clamp(22px, 5cqw, 34px);
+    overflow: hidden;
+    background: #DFF2FF;
+    box-shadow:
+      0 24px 60px rgba(46, 90, 140, .35),
+      0 6px 18px rgba(46, 90, 140, .22),
+      inset 0 0 0 2px rgba(255,255,255,.65);
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    transition: transform .45s cubic-bezier(.22,1,.36,1);
+    will-change: transform;
+  }
+
+  .card:focus-visible { outline: 3px solid #E2705A; outline-offset: 3px; }
+
+  #scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+  /* ---------- Text overlay ---------- */
+  .ui-top {
+    position: absolute;
+    top: 5.2%;
+    left: 0; right: 0;
+    text-align: center;
+    pointer-events: none;
+    padding: 0 16px;
+  }
+
+  .year {
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: .05em;
+    color: #2F5D8A;
+    font-size: clamp(54px, 15vw, 86px);
+    font-size: clamp(54px, 17.5cqw, 88px);
+    text-shadow:
+      0 2px 0 rgba(255,255,255,.85),
+      0 3px 0 rgba(255,255,255,.45),
+      0 14px 28px rgba(90,140,190,.35);
+  }
+
+  .year .digit {
+    display: inline-block;
+    transform-origin: 50% 60%;
+    will-change: transform, opacity, filter;
+  }
+
+  .year .digit.last { transition: color .5s ease; }
+  .year .digit.last.changed { color: #E2705A; }
+
+  .year.pop .digit { animation: digitPop .65s cubic-bezier(.34,1.56,.64,1) both; }
+  .year.pop .digit:nth-child(1) { animation-delay: 0s; }
+  .year.pop .digit:nth-child(2) { animation-delay: .07s; }
+  .year.pop .digit:nth-child(3) { animation-delay: .14s; }
+  .year.pop .digit:nth-child(4) { animation-delay: .21s; }
+
+  @keyframes digitPop {
+    0%   { transform: translateY(14px) scale(.82); opacity: 0; }
+    60%  { transform: translateY(-4px) scale(1.08); opacity: 1; }
+    100% { transform: translateY(0) scale(1); opacity: 1; }
+  }
+
+  .year .digit.roll { animation: digitRoll .7s cubic-bezier(.5,0,.2,1) both; }
+
+  @keyframes digitRoll {
+    0%   { transform: translateY(0) scale(1); opacity: 1; filter: blur(0); }
+    42%  { transform: translateY(-46%) scale(.82) rotate(-6deg); opacity: .15; filter: blur(3px); }
+    58%  { transform: translateY(38%) scale(.86) rotate(4deg); opacity: .15; filter: blur(3px); }
+    100% { transform: translateY(0) scale(1) rotate(0); opacity: 1; filter: blur(0); }
+  }
+
+  .dear {
+    display: none;
+    margin-top: .18em;
+    font-family: "Caveat", "Segoe Script", cursive;
+    font-weight: 700;
+    line-height: 1.05;
+    color: #35648F;
+    font-size: clamp(30px, 9vw, 46px);
+    font-size: clamp(30px, 9.5cqw, 48px);
+    text-shadow:
+      0 2px 0 rgba(255,255,255,.9),
+      0 12px 26px rgba(90,140,190,.30);
+    opacity: 0;
+    transform: translateY(10px) scale(.95);
+    transition: opacity .5s ease, transform .75s cubic-bezier(.34,1.56,.64,1);
+  }
+
+  body.has-dear .dear { display: block; }
+  .dear.show { opacity: 1; transform: translateY(0) scale(1); }
+
+  .greeting {
+    margin-top: .12em;
+    font-family: "Caveat", "Segoe Script", cursive;
+    font-weight: 700;
+    line-height: 1.05;
+    color: #DE6B57;
+    font-size: clamp(36px, 10vw, 56px);
+    font-size: clamp(36px, 11cqw, 58px);
+    text-shadow:
+      0 2px 0 rgba(255,255,255,.9),
+      0 12px 26px rgba(222,107,87,.30);
+    opacity: 0;
+    transform: translateY(14px) scale(.94);
+    transition: opacity .55s ease, transform .8s cubic-bezier(.34,1.56,.64,1);
+  }
+
+  .greeting.show { opacity: 1; transform: translateY(0) scale(1); }
+
+  .sub {
+    margin-top: .35em;
+    font-size: clamp(11px, 3.2vw, 14px);
+    font-size: clamp(11px, 3.4cqw, 15px);
+    font-weight: 500;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: #5B83A6;
+    text-shadow: 0 1px 0 rgba(255,255,255,.8);
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity .6s ease .25s, transform .7s cubic-bezier(.34,1.56,.64,1) .25s;
+  }
+
+  .sub.show { opacity: 1; transform: translateY(0); }
+
+  /* ---------- Hint + Replay ---------- */
+  .hint {
+    position: absolute;
+    left: 50%;
+    bottom: 4.6%;
+    transform: translateX(-50%);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 18px;
+    border-radius: 999px;
+    background: rgba(255,255,255,.78);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 8px 22px rgba(70,120,170,.28), inset 0 0 0 1px rgba(255,255,255,.9);
+    color: #42688C;
+    font-size: clamp(13px, 3.6cqw, 15px);
+    font-weight: 500;
+    letter-spacing: .02em;
+    white-space: nowrap;
+    pointer-events: none;
+    animation: hintPulse 2.2s ease-in-out infinite;
+    transition: opacity .5s ease, translate .5s ease;
+  }
+
+  .hint .heart { color: #EE7B8C; font-style: normal; animation: heartBeat 1.4s ease-in-out infinite; display: inline-block; }
+
+  @keyframes hintPulse {
+    0%, 100% { scale: 1; }
+    50% { scale: 1.045; }
+  }
+
+  @keyframes heartBeat {
+    0%, 100% { transform: scale(1); }
+    30% { transform: scale(1.3); }
+    55% { transform: scale(1.05); }
+  }
+
+  .hint.gone { opacity: 0; translate: 0 10px; animation: none; }
+
+  .replay {
+    position: absolute;
+    left: 50%;
+    bottom: 4.6%;
+    transform: translateX(-50%) translateY(12px) scale(.92);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 22px;
+    border: 0;
+    border-radius: 999px;
+    background: linear-gradient(160deg, #F08A76, #E2705A);
+    color: #fff;
+    font-family: inherit;
+    font-size: clamp(14px, 3.8cqw, 16px);
+    font-weight: 600;
+    letter-spacing: .03em;
+    cursor: pointer;
+    box-shadow: 0 12px 26px rgba(226,112,90,.45), inset 0 1px 0 rgba(255,255,255,.45);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .5s ease, transform .6s cubic-bezier(.34,1.56,.64,1), translate .3s ease;
+    touch-action: manipulation;
+  }
+
+  .replay.show { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); pointer-events: auto; }
+  .replay:hover { translate: 0 -2px; }
+  .replay:active { translate: 0 1px; scale: .97; }
+  .replay:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+  /* ---------- Personalization panel (sender only) ---------- */
+  [hidden] { display: none !important; }
+
+  /* Sender editor: a completely separate full-screen view. It never
+     alters the card's layout; recipients (personalized URL) never see it. */
+  .editor-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    overflow-y: auto;
+    background: linear-gradient(168deg, rgba(143,200,245,.9), rgba(227,243,255,.92) 70%, rgba(255,241,216,.94));
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+  }
+
+  .panel-title { margin: 0; font-size: 20px; font-weight: 600; line-height: 1.25; }
+
+  .preview-btn {
+    width: 100%;
+    background: linear-gradient(160deg, #6FA8D8, #4A90C4) !important;
+    box-shadow: 0 8px 18px rgba(74,144,196,.35) !important;
+  }
+
+  .edit-chip {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    z-index: 5;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 9px 14px;
+    min-height: 40px;
+    border-radius: 999px;
+    border: 0;
+    cursor: pointer;
+    background: rgba(255,255,255,.88);
+    color: #42688C;
+    box-shadow: 0 8px 20px rgba(70,120,170,.3), inset 0 0 0 1px rgba(255,255,255,.9);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    touch-action: manipulation;
+  }
+
+  .edit-chip:active { scale: .96; }
+  .edit-chip:focus-visible { outline: 3px solid #E2705A; outline-offset: 2px; }
+
+  @media (max-width: 400px) {
+    .panel-row, .share-row { flex-direction: column; }
+    .panel-row button, .share-row button { width: 100%; }
+  }
+
+  .panel {
+    width: min(92vw, 430px);
+    background: rgba(255,255,255,.85);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    box-shadow: 0 14px 34px rgba(46,90,140,.28), inset 0 0 0 1px rgba(255,255,255,.9);
+    padding: 14px 16px 12px;
+    color: #2F5D8A;
+  }
+
+  .panel form { display: flex; flex-direction: column; gap: 8px; }
+
+  .panel label {
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: .02em;
+  }
+
+  .panel-row, .share-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; }
+
+  .panel input[type="text"] {
+    flex: 1 1 150px;
+    min-width: 0;
+    font: inherit;
+    font-size: 16px;   /* prevents iOS focus zoom */
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 2px solid #B9D9F2;
+    background: #fff;
+    color: #2F5D8A;
+    min-height: 44px;
+  }
+
+  .panel input[type="text"]:focus-visible { outline: 3px solid #E2705A; outline-offset: 1px; }
+  .panel input[readonly] { font-size: 12.5px; color: #42688C; }
+
+  .panel button {
+    font: inherit;
+    font-weight: 600;
+    font-size: 14px;
+    min-height: 44px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    border: 0;
+    cursor: pointer;
+    white-space: nowrap;
+    background: linear-gradient(160deg, #F08A76, #E2705A);
+    color: #fff;
+    box-shadow: 0 8px 18px rgba(226,112,90,.35);
+    touch-action: manipulation;
+  }
+
+  .panel button:active { scale: .97; }
+  .panel button:focus-visible { outline: 3px solid #2F5D8A; outline-offset: 2px; }
+
+  #copyBtn {
+    background: linear-gradient(160deg, #6FA8D8, #4A90C4);
+    box-shadow: 0 8px 18px rgba(74,144,196,.35);
+  }
+
+  .panel-note {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.45;
+    color: #5B83A6;
+  }
+
+  .panel input.shake { animation: shakeX .4s ease; }
+
+  @keyframes shakeX {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    55% { transform: translateX(6px); }
+    80% { transform: translateX(-3px); }
+  }
+
+  .sr-only {
+    position: absolute; width: 1px; height: 1px;
+    padding: 0; margin: -1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hint, .hint .heart, .panel input.shake { animation: none; }
+    .greeting, .dear, .sub, .replay, .card { transition-duration: .15s; }
+    .year.pop .digit, .year .digit.roll { animation-duration: .15s; }
+  }
+</style>
+</head>
+<body>
+
+<div class="card" id="card" role="img"
+     aria-label="Animated New Year greeting card. A cute horse runs across a snowy meadow in 2026. Tap or press Space to pass the baton to a sheep, welcoming 2027.">
+  <canvas id="scene" aria-hidden="true"></canvas>
+
+  <div class="ui-top">
+    <div class="year" id="year" aria-label="2026">
+      <span class="digit">2</span><span class="digit">0</span><span class="digit">2</span><span class="digit last" id="digitLast">6</span>
+    </div>
+    <div class="dear" id="dearName"></div>
+    <div class="greeting" id="greeting">Happy New Year!</div>
+    <div class="sub" id="sub">Wishing you warmth, wonder &amp; fluffy joy</div>
+  </div>
+
+  <div class="hint" id="hint"><span class="heart" aria-hidden="true">♥</span> Tap anywhere to pass the baton</div>
+
+  <button class="replay" id="replayBtn" type="button" aria-label="Replay the animation">
+    <span aria-hidden="true">↺</span> Replay the magic
+  </button>
+
+  <button class="edit-chip" id="editChip" type="button" hidden aria-label="Back to editing">✎ Edit greeting</button>
+
+  <p class="sr-only" id="live" aria-live="polite"></p>
+</div>
+
+<div class="editor-screen" id="editorScreen" hidden>
+  <section class="panel" aria-label="Create a personalized greeting">
+    <h2 class="panel-title">Send a personalized New Year card</h2>
+    <form id="createForm" novalidate>
+      <label for="nameInput">Recipient's name</label>
+      <div class="panel-row">
+        <input id="nameInput" type="text" name="name" placeholder="e.g. Alice" maxlength="30" autocomplete="off" autocapitalize="words" enterkeyhint="done">
+        <button id="createBtn" type="submit">Generate Personal Link</button>
+      </div>
+      <div class="share-row" id="shareRow" hidden>
+        <input id="shareInput" type="text" readonly aria-label="Your personalized link">
+        <button id="copyBtn" type="button">Copy Link</button>
+      </div>
+      <p class="panel-note" id="panelNote">Type a name and generate a shareable link — they'll see “Dear …” in the card. No sign-up needed.</p>
+      <button id="previewBtn" type="button" class="preview-btn">Preview the greeting →</button>
+      <span class="sr-only" id="copyMsg" role="status"></span>
+    </form>
+  </section>
+</div>
+
+<script>
+"use strict";
+/* ============================================================
+   Happy New Year card — horse (2026) passes the baton to a
+   sheep (2027). Single-canvas 2D animation, tap-triggered.
+   ============================================================ */
+
+const card   = document.getElementById("card");
+const canvas = document.getElementById("scene");
+const ctx    = canvas.getContext("2d");
+const yearEl = document.getElementById("year");
+const digitLast = document.getElementById("digitLast");
+const greetingEl = document.getElementById("greeting");
+const subEl = document.getElementById("sub");
+const hintEl = document.getElementById("hint");
+const replayBtn = document.getElementById("replayBtn");
+const liveEl = document.getElementById("live");
+const dearEl = document.getElementById("dearName");
+const editorScreen = document.getElementById("editorScreen");
+const previewBtn = document.getElementById("previewBtn");
+const editChip = document.getElementById("editChip");
+const createForm = document.getElementById("createForm");
+const nameInput = document.getElementById("nameInput");
+const shareRow = document.getElementById("shareRow");
+const shareInput = document.getElementById("shareInput");
+const copyBtn = document.getElementById("copyBtn");
+const copyMsg = document.getElementById("copyMsg");
+const panelNote = document.getElementById("panelNote");
+let recipientName = "";
+
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- helpers ---------- */
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+const easeInOut = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+
+function mulberry32(seed) {
+  return function () {
+    seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+    let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+const rng = mulberry32(2027);
+
+function rr(x, y, w, h, r) {           // rounded-rect path
+  r = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y); ctx.arcTo(x + w, y, x + w, y + r, r);
+  ctx.lineTo(x + w, y + h - r); ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+  ctx.lineTo(x + r, y + h); ctx.arcTo(x, y + h, x, y + h - r, r);
+  ctx.lineTo(x, y + r); ctx.arcTo(x, y, x + r, y, r);
+  ctx.closePath();
+}
+
+function star4(x, y, r, rot) {         // 4-point sparkle star path
+  ctx.beginPath();
+  for (let i = 0; i < 8; i++) {
+    const a = rot + i * Math.PI / 4;
+    const rad = i % 2 === 0 ? r : r * 0.38;
+    const px = x + Math.cos(a) * rad, py = y + Math.sin(a) * rad;
+    i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+}
+
+function heartPath(x, y, s) {
+  ctx.beginPath();
+  ctx.moveTo(x, y + s * 0.9);
+  ctx.bezierCurveTo(x - s * 1.5, y + s * 0.1, x - s * 0.85, y - s * 1.1, x, y - s * 0.35);
+  ctx.bezierCurveTo(x + s * 0.85, y - s * 1.1, x + s * 1.5, y + s * 0.1, x, y + s * 0.9);
+  ctx.closePath();
+}
+
+/* ---------- state ---------- */
+let W = 400, H = 500, DPR = 1;
+let S = 1;                    // character scale unit
+let groundY = 400;            // horse lane (feet baseline)
+let skyGrad = null, groundGrad = null, sunGlow = null;
+
+const PHASE = { RUN1: "run1", APPROACH: "approach", GREET: "greet", HANDOVER: "handover", WAVE: "wave", RUN2: "run2" };
+let phase = PHASE.RUN1;
+let phaseT = 0;
+let time = 0;
+
+const horse = {
+  x: -90, speed: 0, gallop: 0, facing: 1, flip: 1,
+  headPitch: 0, headExt: 0, waving: false, eyeHappy: false, gone: false,
+  lane: 0,           // extra y offset from groundY
+  mode: "run"        // run | watch (waving goodbye as it exits frame)
+};
+const sheep = {
+  x: 9999, speed: 0, trot: 0, facing: -1, flip: 1,
+  headPitch: 0, headExt: 0, spin: 0, spinMode: null, greetHop: 0, eyeHappy: false,
+  waving: false, scaleMul: 1, laneStartRun: 0,
+  lane: 10, arrived: false
+};
+
+let batonHolder = "horse";       // horse | hand | sheep
+let batonT = 0;
+let horseArrived = false;
+let heartTimer = 0;
+let footTimer = 0, puffTimer = 0, horseFootTimer = 0;
+
+/* treadmill world: characters stay fixed on screen, the meadow
+   scrolls right-to-left at worldSpeed (px/s). Leg cycles are
+   distance-based so hooves/feet match the ground exactly. */
+let worldSpeed = 0;
+let driftSpeed = 0;   // far/mid parallax drift (can differ from ground speed in the finale)
+let scrollFar = 0, scrollMid = 0, scrollGround = 0;
+let confettiTimer = 0, finaleAnnounced = false;
+
+/* particles */
+const flakes = [], clouds = [], skyStars = [], groundSparkles = [];
+const sparks = [], hearts = [], puffs = [], footprints = [];
+const trees = [], tufts = [], bushes = [];
+
+const WOOL_BUMPS = [];
+for (let i = 0; i < 16; i++) {
+  const a = (i / 16) * Math.PI * 2;
+  WOOL_BUMPS.push([Math.cos(a) * 40, Math.sin(a) * 24 - 38, 10.5 + (i % 3) * 1.6]);
+}
+
+/* ---------- layout / resize ---------- */
+function buildScenery() {
+  flakes.length = clouds.length = skyStars.length = groundSparkles.length = 0;
+  trees.length = tufts.length = bushes.length = 0;
+  const r = mulberry32(1225);
+  const nFlakes = reducedMotion ? 55 : 115;
+  for (let i = 0; i < nFlakes; i++) {
+    flakes.push({
+      x: r() * W, y: r() * H,
+      rad: 1 + r() * 2.4, vy: 22 + r() * 38,
+      sway: 10 + r() * 26, ph: r() * 6.28, a: .45 + r() * .5
+    });
+  }
+  for (let i = 0; i < 4; i++) clouds.push({ fx: r(), fy: .06 + r() * .2, sc: .7 + r() * .8, v: .004 + r() * .006 });
+  for (let i = 0; i < 26; i++) skyStars.push({ fx: r(), fy: r() * .42, rad: .8 + r() * 1.7, ph: r() * 6.28 });
+  for (let i = 0; i < 44; i++) groundSparkles.push({ fx: r(), fy: .8 + r() * .19, rad: .8 + r() * 1.6, ph: r() * 6.28 });
+  // fx here is a fraction of the scrolling period (elements wrap around)
+  [[.03, 1], [.17, .7], [.31, .9], [.54, .8], [.71, 1.05], [.88, .75]].forEach(t => trees.push({ fx: t[0], sc: t[1] }));
+  for (let i = 0; i < 34; i++) tufts.push({ fx: r(), lane: r() < .55 ? 30 : 52, h: 7 + r() * 7, ph: r() * 6.28 });
+  bushes.push({ fx: .12 }, { fx: .8 });
+}
+
+function resize() {
+  const rect = card.getBoundingClientRect();
+  W = Math.max(260, rect.width);
+  H = Math.max(320, rect.height);
+  DPR = clamp(window.devicePixelRatio || 1, 1, 2);
+  canvas.width = Math.round(W * DPR);
+  canvas.height = Math.round(H * DPR);
+  S = clamp(W / 400, .72, 1.18);
+  groundY = H * 0.815;
+
+  skyGrad = ctx.createLinearGradient(0, 0, 0, H * .78);
+  skyGrad.addColorStop(0, "#A9D9FF");
+  skyGrad.addColorStop(.55, "#D9F0FF");
+  skyGrad.addColorStop(1, "#FFF2D9");
+
+  groundGrad = ctx.createLinearGradient(0, groundY - 20, 0, H);
+  groundGrad.addColorStop(0, "#FFFFFF");
+  groundGrad.addColorStop(.35, "#F4FAFF");
+  groundGrad.addColorStop(1, "#E3F0FF");
+
+  sunGlow = ctx.createRadialGradient(W * .79, H * .17, 6, W * .79, H * .17, W * .5);
+  sunGlow.addColorStop(0, "rgba(255,240,200,.95)");
+  sunGlow.addColorStop(.25, "rgba(255,238,196,.45)");
+  sunGlow.addColorStop(1, "rgba(255,238,196,0)");
+
+  if (!flakes.length) buildScenery();
+  // characters are fixed to the screen (treadmill), so re-pin their spots
+  if (phase !== PHASE.RUN2) horse.x = W * 0.32;   // in the finale the horse is exiting frame
+  if (phase === PHASE.GREET || phase === PHASE.HANDOVER || phase === PHASE.WAVE) sheep.x = W * 0.72;
+  else if (sheep.x > W + 300) sheep.x = W + 90;
+}
+new ResizeObserver(resize).observe(card);
+window.addEventListener("resize", resize);
+resize();
+
+const horseStopX = () => W * 0.32;    // horse's fixed spot (wide gap for a clear handover)
+const sheepStopX = () => W * 0.72;    // sheep's fixed spot, facing the horse across the gap
+const cruiseSpeed = () => W * 0.62;
+
+function horseFeetY() { return groundY + horse.lane; }
+function sheepFeetY() { return groundY + sheep.lane; }
+function horseMouth() {
+  return { x: horse.x + 70 * S * horse.facing, y: horseFeetY() - 78 * S + horse.headExt * 7 * S };
+}
+function sheepMouth() {
+  return { x: sheep.x + 52 * S * sheep.facing, y: sheepFeetY() - 46 * S - sheep.headExt * 4 * S };
+}
+
+/* ---------- particles ---------- */
+function spawnSpark(x, y, opts = {}) {
+  const n = opts.n || 1;
+  const cols = opts.cols || ["#FFD873", "#FFFFFF", "#FFB7C9", "#AEDCFF"];
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const sp = (opts.speed || 90) * (0.3 + Math.random() * 0.9);
+    sparks.push({
+      x, y,
+      vx: Math.cos(a) * sp + (opts.vx || 0),
+      vy: Math.sin(a) * sp + (opts.vy || 0) - 22,
+      life: 0, max: .8 + Math.random() * .8,
+      size: (opts.size || 6) * (0.6 + Math.random() * 0.8),
+      rot: Math.random() * 6.28, vr: (Math.random() - .5) * 6,
+      grav: opts.grav || 26,
+      col: cols[(Math.random() * cols.length) | 0]
+    });
+  }
+  if (sparks.length > 260) sparks.splice(0, sparks.length - 260);
+}
+
+function spawnHeart(x, y) {
+  hearts.push({ x: x + (Math.random() - .5) * 14, y, vy: -26 - Math.random() * 16, ph: Math.random() * 6.28, life: 0, max: 1.6 + Math.random() * .7, s: 6 + Math.random() * 4 });
+}
+
+function spawnPuff(x, y, dir) {
+  // kicked snow drifts left with the scrolling ground
+  puffs.push({ x, y, vx: -worldSpeed * .45 - dir * (10 + Math.random() * 18), vy: -8 - Math.random() * 22, life: 0, max: .5 + Math.random() * .35, r: 3 + Math.random() * 4 });
+}
+
+function addFootprint(screenX, y) {
+  // stored in ground/world coordinates so it scrolls away with the meadow
+  footprints.push({ wx: scrollGround + screenX, y, life: 0 });
+  if (footprints.length > 70) footprints.shift();
+}
+
+/* ---------- audio (soft chimes, created on first tap) ---------- */
+let audioCtx = null;
+function initAudio() {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+  } catch (e) { /* silent is fine */ }
+}
+function chime(freqs, vol = .045) {
+  if (!audioCtx) return;
+  try {
+    const t0 = audioCtx.currentTime;
+    freqs.forEach((f, i) => {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = "sine"; o.frequency.value = f;
+      const st = t0 + i * .09;
+      g.gain.setValueAtTime(0, st);
+      g.gain.linearRampToValueAtTime(vol, st + .015);
+      g.gain.exponentialRampToValueAtTime(.0001, st + .7);
+      o.connect(g).connect(audioCtx.destination);
+      o.start(st); o.stop(st + .75);
+    });
+  } catch (e) { /* ignore */ }
+}
+
+/* ---------- flow ---------- */
+function startApproach() {
+  phase = PHASE.APPROACH; phaseT = 0;
+  hintEl.classList.add("gone");
+  horseArrived = false;
+  sheep.x = W + 85; sheep.speed = 0; sheep.arrived = false;
+  sheep.facing = -1; sheep.lane = 12 * S;
+  chime([880], .03);
+  liveEl.textContent = "The horse slows down to meet the sheep.";
+}
+
+function startGreet() {
+  phase = PHASE.GREET; phaseT = 0;
+  horse.eyeHappy = true; sheep.eyeHappy = true;
+  heartTimer = 0;
+  chime([1046, 1318], .035);
+}
+
+function startHandover() {
+  phase = PHASE.HANDOVER; phaseT = 0;
+  sheep.greetHop = 0;
+  batonHolder = "hand"; batonT = 0;
+}
+
+function catchBaton() {
+  batonHolder = "sheep";
+  sheep.eyeHappy = true;
+  sheep.spin = 1; sheep.spinMode = "hop";   // happy bounce; the turn comes later
+  const m = sheepMouth();
+  spawnSpark(m.x, m.y - 6, { n: 14, speed: 110, size: 7 });
+  chime([1046, 1318, 1568], .045);
+}
+
+function startWave() {
+  phase = PHASE.WAVE; phaseT = 0;
+  horse.waving = true; horse.eyeHappy = true;
+  sheep.waving = true; sheep.eyeHappy = true;
+  heartTimer = 0;
+  chime([1174, 1568], .035);
+  liveEl.textContent = "The horse and the sheep wave goodbye to each other.";
+}
+
+function startRun2() {
+  phase = PHASE.RUN2; phaseT = 0;
+  confettiTimer = 0;
+  sheep.greetHop = 0;
+  sheep.waving = false;
+  sheep.spin = 1; sheep.spinMode = "turn";   // flip-turn to face the way it will run
+  sheep.scaleMul = 1.05;
+  sheep.laneStartRun = sheep.lane;
+  // horse stays exactly where it is, waving goodbye (already switched on)
+  horse.mode = "watch";
+  morphYear();
+  chime([1318, 1760, 2093], .04);
+  liveEl.textContent = "Happy New Year! The sheep runs happily into 2027.";
+}
+
+function morphYear() {
+  // burst where the year sits on screen
+  const cr = card.getBoundingClientRect();
+  const yr = yearEl.getBoundingClientRect();
+  const cx = yr.left - cr.left + yr.width / 2;
+  const cy = yr.top - cr.top + yr.height / 2;
+  spawnSpark(cx, cy, { n: 30, speed: 170, size: 8, cols: ["#FFD873", "#FFFFFF", "#FFB7C9", "#FFE9A8"] });
+  setTimeout(() => spawnSpark(cx, cy, { n: 16, speed: 120, size: 6 }), 280);
+
+  yearEl.classList.add("pop");
+  digitLast.classList.add("roll");
+  setTimeout(() => {
+    digitLast.textContent = "7";
+    digitLast.classList.add("changed");
+    yearEl.setAttribute("aria-label", "2027");
+    spawnSpark(cx, cy + 6, { n: 12, speed: 90, size: 6 });
+  }, 300);
+  setTimeout(() => { yearEl.classList.remove("pop"); digitLast.classList.remove("roll"); }, 950);
+  setTimeout(() => { if (recipientName) dearEl.classList.add("show"); }, 520);
+  setTimeout(() => { greetingEl.classList.add("show"); subEl.classList.add("show"); }, 650);
+  setTimeout(() => { replayBtn.classList.add("show"); }, 1700);
+}
+
+function resetCard() {
+  phase = PHASE.RUN1; phaseT = 0; finaleAnnounced = false;
+  worldSpeed = 0;
+  horse.x = horseStopX(); horse.speed = 0; horse.facing = 1; horse.flip = 1;
+  horse.waving = false; horse.mode = "run"; horse.headPitch = 0; horse.headExt = 0; horse.eyeHappy = false; horse.lane = 0; horse.gone = false;
+  sheep.x = W + 90; sheep.speed = 0; sheep.facing = -1; sheep.flip = 1; sheep.spin = 0; sheep.spinMode = null; sheep.greetHop = 0;
+  sheep.headPitch = 0; sheep.headExt = 0; sheep.eyeHappy = false; sheep.arrived = false; sheep.lane = 12 * S;
+  sheep.waving = false; sheep.scaleMul = 1; sheep.laneStartRun = 0;
+  batonHolder = "horse"; batonT = 0;
+  horseArrived = false;
+  hearts.length = sparks.length = puffs.length = footprints.length = 0;
+
+  digitLast.textContent = "6";
+  digitLast.classList.remove("changed", "roll");
+  yearEl.classList.remove("pop");
+  yearEl.setAttribute("aria-label", "2026");
+  greetingEl.classList.remove("show");
+  dearEl.classList.remove("show");
+  subEl.classList.remove("show");
+  replayBtn.classList.remove("show");
+  hintEl.classList.remove("gone");
+  liveEl.textContent = "2026. Tap anywhere to pass the baton.";
+}
+
+/* ---------- update ---------- */
+function update(dt) {
+  time += dt;
+  phaseT += dt;
+  const cruise = cruiseSpeed();
+
+  /* clouds drift left, slightly faster while the meadow scrolls */
+  for (const c of clouds) {
+    c.fx -= (c.v * (reducedMotion ? .3 : 1) + worldSpeed * 0.000012) * dt;
+    if (c.fx < -0.25) c.fx = 1.25;
+  }
+
+  /* snowfall */
+  const snowF = reducedMotion ? .35 : 1;
+  for (const f of flakes) {
+    f.y += f.vy * snowF * dt;
+    f.x += Math.sin(time * .8 + f.ph) * f.sway * snowF * dt;
+    if (f.y > H + 6) { f.y = -6; f.x = Math.random() * W; }
+    if (f.x > W + 8) f.x = -8; else if (f.x < -8) f.x = W + 8;
+  }
+
+  /* sheep spin: "turn" flips through zero (catch -> run direction),
+     "hop" is a squash-stretch bounce that keeps facing */
+  if (sheep.spin > 0) {
+    sheep.spin = Math.max(0, sheep.spin - dt / .55);
+    if (sheep.spin === 0) {
+      if (sheep.spinMode === "turn") {
+        sheep.eyeHappy = false;
+        if (sheep.facing === -1 && batonHolder === "sheep") sheep.facing = 1;
+      }
+      sheep.spinMode = null;
+    }
+  }
+
+  /* particles */
+  for (let i = sparks.length - 1; i >= 0; i--) {
+    const p = sparks[i];
+    p.life += dt; p.vy += p.grav * dt; p.vx *= (1 - dt * 1.4); p.vy *= (1 - dt * .6);
+    p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+    if (p.life > p.max) sparks.splice(i, 1);
+  }
+  for (let i = hearts.length - 1; i >= 0; i--) {
+    const h = hearts[i];
+    h.life += dt; h.y += h.vy * dt; h.x += Math.sin(time * 2.4 + h.ph) * 14 * dt;
+    if (h.life > h.max) hearts.splice(i, 1);
+  }
+  for (let i = puffs.length - 1; i >= 0; i--) {
+    const p = puffs[i];
+    p.life += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 30 * dt; p.r += 6 * dt;
+    if (p.life > p.max) puffs.splice(i, 1);
+  }
+  for (let i = footprints.length - 1; i >= 0; i--) {
+    footprints[i].life += dt;
+    if (footprints[i].life > 4) footprints.splice(i, 1);
+  }
+
+  footTimer -= dt; puffTimer -= dt; horseFootTimer -= dt;
+
+  /* ----- character movement per phase (treadmill: spots stay fixed,
+         worldSpeed drives the scrolling meadow + leg cycles) ----- */
+  if (phase === PHASE.RUN1) {
+    worldSpeed = lerp(worldSpeed, cruise, dt * 2);
+    driftSpeed = worldSpeed;
+    horse.x = horseStopX();
+    horse.speed = worldSpeed;
+    horse.gallop += worldSpeed * dt * 0.045;
+    if (worldSpeed > 60 && footTimer <= 0) { addFootprint(horse.x - 20 * S + (Math.random() * 6 - 3), horseFeetY() + 3); footTimer = .16; }
+    if (worldSpeed > 120 && puffTimer <= 0) { spawnPuff(horse.x - 40 * S, horseFeetY() - 2, 1); puffTimer = .22; }
+    horse.headPitch = Math.sin(horse.gallop) * .05 * clamp(worldSpeed / cruise, 0, 1);
+
+  } else if (phase === PHASE.APPROACH) {
+    /* the world eases to a stop under the horse; legs slow with it */
+    worldSpeed = lerp(worldSpeed, 0, dt * 2.1);
+    if (worldSpeed < 2) worldSpeed = 0;
+    driftSpeed = worldSpeed;
+    horse.x = horseStopX();
+    horse.speed = worldSpeed;
+    horse.gallop += worldSpeed * dt * 0.045;
+    horseArrived = worldSpeed === 0;
+    if (worldSpeed > 55 && footTimer <= 0) { addFootprint(horse.x - 20 * S + (Math.random() * 6 - 3), horseFeetY() + 3); footTimer = .17; }
+    if (worldSpeed > 120 && puffTimer <= 0) { spawnPuff(horse.x - 40 * S, horseFeetY() - 2, 1); puffTimer = .26; }
+    horse.headPitch = lerp(horse.headPitch, Math.sin(horse.gallop) * .04 * (worldSpeed / cruise), dt * 4);
+
+    /* sheep trots in from the right (front lane) and waits facing the horse */
+    if (!sheep.arrived) {
+      const dist = sheep.x - sheepStopX();
+      const desired = clamp(Math.abs(dist) * 1.5, 26, cruise * .82);
+      sheep.speed = lerp(sheep.speed, desired, dt * 3);
+      sheep.x -= sheep.speed * dt;
+      sheep.trot += sheep.speed * dt * 0.05;
+      if (dist < 4) { sheep.x = sheepStopX(); sheep.speed = 0; sheep.arrived = true; }
+    } else {
+      // patient grazing while the world comes to a stop
+      sheep.headPitch = lerp(sheep.headPitch, .45 + Math.sin(time * 2.2) * .1, dt * 3);
+    }
+    if (horseArrived && sheep.arrived) { worldSpeed = 0; startGreet(); }
+
+  } else if (phase === PHASE.GREET) {
+    worldSpeed = 0; driftSpeed = 0; horse.speed = 0; sheep.speed = 0;
+    sheep.lane = lerp(sheep.lane, 20 * S, dt * 3);   // step a touch toward the camera, widening the face-to-face gap
+    horse.headPitch = Math.sin(phaseT * 3.2) * .09 - .04;
+    sheep.headPitch = lerp(sheep.headPitch, Math.abs(Math.sin(phaseT * 3.2)) * -.1, dt * 5);
+    sheep.greetHop = Math.max(0, Math.sin(phaseT * 6)) * 3 * S * Math.max(0, Math.sin(phaseT * 1.4));
+    heartTimer -= dt;
+    if (heartTimer <= 0) {
+      spawnHeart((horse.x + sheep.x) / 2, groundY - 118 * S);
+      heartTimer = .38;
+    }
+    if (phaseT > 1.45) { horse.eyeHappy = false; sheep.eyeHappy = false; startHandover(); }
+
+  } else if (phase === PHASE.HANDOVER) {
+    worldSpeed = 0; driftSpeed = 0; horse.speed = 0; sheep.speed = 0;
+    const t = clamp(phaseT / 1.3, 0, 1);
+    batonT = easeInOut(t);
+    horse.headExt = t < .35 ? t / .35 : 1 - Math.max(0, (t - .8) / .2) * .15;
+    horse.headPitch = lerp(horse.headPitch, .28 * horse.headExt, dt * 6);
+    sheep.headExt = t > .62 ? clamp((t - .62) / .3, 0, 1) : 0;
+    sheep.headPitch = lerp(sheep.headPitch, -.22 * sheep.headExt, dt * 6);
+
+    const a = horseMouth(), b = sheepMouth();
+    const bx = lerp(a.x, b.x, batonT);
+    const by = lerp(a.y, b.y, batonT) - Math.sin(batonT * Math.PI) * 58 * S;
+    if (Math.random() < .6) spawnSpark(bx, by, { n: 1, speed: 26, size: 5, grav: 4 });
+    if (t >= .97 && batonHolder === "hand") catchBaton();
+    if (t >= 1) {
+      horse.headExt = 0; sheep.headExt = 0;
+      startWave();
+    }
+
+  } else if (phase === PHASE.WAVE) {
+    /* goodbye waves: both stationary, facing each other across the gap */
+    worldSpeed = 0; driftSpeed = 0; horse.speed = 0; sheep.speed = 0;
+    horse.headPitch = Math.sin(time * 3) * .07;
+    sheep.headPitch = lerp(sheep.headPitch, Math.sin(time * 3 + 1) * .06, dt * 4);
+    heartTimer -= dt;
+    if (heartTimer <= 0) { spawnHeart((horse.x + sheep.x) / 2, groundY - 112 * S); heartTimer = .5; }
+    if (phaseT > 1.6) startRun2();
+
+  } else if (phase === PHASE.RUN2) {
+    /* Camera locks onto the sheep for its journey into the new year: the
+       sheep stays centre-frame running in place while the whole meadow
+       streams right-to-left. The horse was left standing in the world, so
+       relative to the travelling camera it slides out of frame to the
+       left at exactly ground speed, still waving. */
+    worldSpeed = lerp(worldSpeed, cruise * 1.05, dt * .8);
+    driftSpeed = worldSpeed;
+    sheep.x = lerp(sheep.x, W * 0.54, clamp(dt * 1.6, 0, 1));   // settle to centre-frame
+    sheep.speed = worldSpeed;
+    sheep.trot += worldSpeed * dt * 0.055;
+    sheep.headPitch = Math.sin(sheep.trot * 2) * .05;
+    sheep.lane = lerp(sheep.lane, 16 * S, dt * 2);
+    if (worldSpeed > 60 && footTimer <= 0) { addFootprint(sheep.x - 14 * S + (Math.random() * 6 - 3), sheepFeetY() + 3); footTimer = .16; }
+    if (worldSpeed > 130 && puffTimer <= 0) { spawnPuff(sheep.x - 34 * S, sheepFeetY() - 2, 1); puffTimer = .24; }
+
+    /* celebratory star confetti for the first moments */
+    if (phaseT < 2.4) {
+      confettiTimer -= dt;
+      if (confettiTimer <= 0) {
+        spawnSpark(Math.random() * W, H * .12 + Math.random() * H * .3,
+          { n: 3, speed: 60, size: 6, grav: 55, vy: 30, cols: ["#FFD873", "#FFB7C9", "#AEDCFF", "#FFFFFF"] });
+        confettiTimer = .09;
+      }
+    }
+
+    /* horse: left behind as the camera travels on — drifts out of frame
+       to the left with the scrolling background, waving the whole way */
+    if (!horse.gone) {
+      horse.x -= worldSpeed * dt;
+      horse.speed = 0;
+      horse.headPitch = Math.sin(time * 1.6) * .06;
+      heartTimer -= dt;
+      if (horse.x > -70 * S && heartTimer <= 0) { spawnHeart(horse.x + 46 * S, horseFeetY() - 108 * S); heartTimer = 2.6 + Math.random() * 1.6; }
+      if (horse.x < -170) horse.gone = true;
+    }
+  }
+
+  /* advance the parallax world (right-to-left streaming) */
+  scrollFar += driftSpeed * dt * .16;
+  scrollMid += driftSpeed * dt * .45;
+  scrollGround += worldSpeed * dt;
+}
+
+/* ---------- drawing: background ---------- */
+function drawCloud(x, y, s) {
+  ctx.fillStyle = "rgba(255,255,255,.82)";
+  ctx.beginPath();
+  ctx.ellipse(x, y, 42 * s, 15 * s, 0, 0, 6.29);
+  ctx.ellipse(x - 28 * s, y + 5 * s, 28 * s, 11 * s, 0, 0, 6.29);
+  ctx.ellipse(x + 30 * s, y + 5 * s, 30 * s, 12 * s, 0, 0, 6.29);
+  ctx.ellipse(x + 2 * s, y - 9 * s, 26 * s, 13 * s, 0, 0, 6.29);
+  ctx.fill();
+}
+
+function drawPine(x, baseY, s, tone) {
+  ctx.fillStyle = "#B08968";
+  ctx.fillRect(x - 3 * s, baseY - 9 * s, 6 * s, 10 * s);
+  const cols = tone;
+  ctx.fillStyle = cols;
+  for (let i = 0; i < 3; i++) {
+    const wHalf = (20 - i * 5) * s, topY = baseY - (14 + i * 15) * s, botY = topY + 19 * s;
+    ctx.beginPath();
+    ctx.moveTo(x - wHalf, botY);
+    ctx.quadraticCurveTo(x, topY - 6 * s, x + wHalf, botY);
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.fillStyle = "rgba(255,255,255,.9)";
+  ctx.beginPath();
+  ctx.ellipse(x - 7 * s, baseY - 30 * s, 5 * s, 2.6 * s, -.3, 0, 6.29);
+  ctx.ellipse(x + 6 * s, baseY - 44 * s, 4 * s, 2.2 * s, .3, 0, 6.29);
+  ctx.ellipse(x, baseY - 56 * s, 3.4 * s, 2 * s, 0, 0, 6.29);
+  ctx.fill();
+}
+
+function drawSnowman(x, baseY, s) {
+  ctx.fillStyle = "#FFFFFF";
+  ctx.beginPath(); ctx.arc(x, baseY - 12 * s, 13 * s, 0, 6.29); ctx.fill();
+  ctx.beginPath(); ctx.arc(x, baseY - 32 * s, 9.5 * s, 0, 6.29); ctx.fill();
+  ctx.strokeStyle = "rgba(150,180,215,.5)"; ctx.lineWidth = 1.4 * s;
+  ctx.beginPath(); ctx.arc(x, baseY - 12 * s, 13 * s, 0, 6.29); ctx.stroke();
+  ctx.beginPath(); ctx.arc(x, baseY - 32 * s, 9.5 * s, 0, 6.29); ctx.stroke();
+  // carrot
+  ctx.fillStyle = "#F2994A";
+  ctx.beginPath(); ctx.moveTo(x + 8 * s, baseY - 31 * s); ctx.lineTo(x + 19 * s, baseY - 29.5 * s); ctx.lineTo(x + 8 * s, baseY - 28 * s); ctx.closePath(); ctx.fill();
+  // eyes + smile
+  ctx.fillStyle = "#4A3A32";
+  ctx.beginPath(); ctx.arc(x + 3 * s, baseY - 34.5 * s, 1.4 * s, 0, 6.29); ctx.fill();
+  ctx.beginPath(); ctx.arc(x + 7 * s, baseY - 33.5 * s, 1.4 * s, 0, 6.29); ctx.fill();
+  // scarf
+  ctx.fillStyle = "#F08070";
+  rr(x - 9 * s, baseY - 25.5 * s, 18 * s, 4.6 * s, 2.3 * s); ctx.fill();
+  rr(x + 5 * s, baseY - 22 * s, 4.4 * s, 10 * s, 2.2 * s); ctx.fill();
+  // stick arms
+  ctx.strokeStyle = "#A97B57"; ctx.lineWidth = 1.8 * s; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(x - 11 * s, baseY - 17 * s); ctx.lineTo(x - 20 * s, baseY - 23 * s); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x + 11 * s, baseY - 15 * s); ctx.lineTo(x + 19 * s, baseY - 20 * s); ctx.stroke();
+}
+
+/* scrolling-world helpers (treadmill parallax) */
+function wrapX(frac, scroll, period, margin) {
+  let x = (frac * period - scroll) % period;
+  if (x < 0) x += period;
+  return x - margin;
+}
+function farHillY(x) { return H * .625 + Math.sin((x + scrollFar) * .0042) * 9 + Math.sin((x + scrollFar) * .0015 + 2.1) * 13; }
+function nearHillY(x) { return H * .71 + Math.sin((x + scrollMid) * .0032) * 8 + Math.sin((x + scrollMid) * .0011 + 1) * 10; }
+function groundTopY(x) { return groundY - 15 * S + Math.sin((x + scrollGround * .85) * .0085) * 2.5; }
+function hillPath(yFn) {
+  ctx.beginPath();
+  ctx.moveTo(-6, H);
+  ctx.lineTo(-6, yFn(-6));
+  for (let x = 0; x <= W; x += 10) ctx.lineTo(x, yFn(x));
+  ctx.lineTo(W + 6, yFn(W + 6));
+  ctx.lineTo(W + 6, H);
+  ctx.closePath();
+}
+
+function drawBackground() {
+  ctx.fillStyle = skyGrad;
+  ctx.fillRect(0, 0, W, H);
+
+  // sun glow + soft sun
+  ctx.fillStyle = sunGlow;
+  ctx.fillRect(0, 0, W, H * .6);
+  ctx.fillStyle = "rgba(255,248,220,.95)";
+  ctx.beginPath(); ctx.arc(W * .79, H * .17, 21 * S, 0, 6.29); ctx.fill();
+
+  // twinkling sky sparkles
+  for (const st of skyStars) {
+    const a = .25 + .45 * (0.5 + 0.5 * Math.sin(time * 1.8 + st.ph));
+    ctx.fillStyle = "rgba(255,255,255," + a.toFixed(2) + ")";
+    star4(st.fx * W, st.fy * H, st.rad * 2.4, st.ph);
+    ctx.fill();
+  }
+
+  // clouds
+  for (const c of clouds) drawCloud(c.fx * W, c.fy * H, c.sc * S);
+
+  const periodMid = W + 360, periodGround = W + 300;
+
+  // far snowy hills (endless sine ridge, slowest layer)
+  ctx.fillStyle = "#CFE8FA";
+  hillPath(farHillY); ctx.fill();
+
+  // near hill bank (mid layer)
+  ctx.fillStyle = "#EAF5FF";
+  hillPath(nearHillY); ctx.fill();
+
+  // pines stream past on the near hill
+  for (const t of trees) {
+    const sx = wrapX(t.fx, scrollMid, periodMid, 90);
+    if (sx < -120 || sx > W + 120) continue;
+    drawPine(sx, nearHillY(sx) + 8 * S, t.sc * S * .82, "#8FBDB4");
+  }
+
+  // ground (full-speed layer)
+  ctx.fillStyle = groundGrad;
+  hillPath(groundTopY); ctx.fill();
+
+  // horizon light band
+  ctx.strokeStyle = "rgba(255,255,255,.9)";
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(-6, groundTopY(-6));
+  for (let x = 0; x <= W; x += 10) ctx.lineTo(x, groundTopY(x));
+  ctx.lineTo(W + 6, groundTopY(W + 6));
+  ctx.stroke();
+
+  // snowman + bushes stream past along the horizon
+  const snowX = wrapX(.46, scrollMid, periodMid, 90);
+  if (snowX > -110 && snowX < W + 110) drawSnowman(snowX, groundTopY(snowX) + 11 * S, S);
+  for (const b of bushes) {
+    const bx = wrapX(b.fx, scrollGround * .9, periodGround, 80);
+    if (bx < -110 || bx > W + 110) continue;
+    const by = groundTopY(bx) + 10 * S;
+    ctx.fillStyle = "#FFFFFF";
+    ctx.beginPath();
+    ctx.arc(bx, by - 8 * S, 15 * S, 0, 6.29);
+    ctx.arc(bx - 14 * S, by - 4 * S, 11 * S, 0, 6.29);
+    ctx.arc(bx + 14 * S, by - 4 * S, 11 * S, 0, 6.29);
+    ctx.fill();
+    ctx.fillStyle = "#EE7B8C";
+    [[-8, -12], [4, -16], [11, -9], [-2, -7]].forEach(p => {
+      ctx.beginPath(); ctx.arc(bx + p[0] * S, by + p[1] * S, 1.7 * S, 0, 6.29); ctx.fill();
+    });
+  }
+
+  // footprints trail behind and scroll away with the ground
+  for (const f of footprints) {
+    const sx = f.wx - scrollGround;
+    if (sx < -24 || sx > W + 24) continue;
+    const a = Math.max(0, .4 * (1 - f.life / 4));
+    ctx.fillStyle = "rgba(140,170,205," + a.toFixed(2) + ")";
+    ctx.beginPath(); ctx.ellipse(sx, f.y, 5.5 * S, 3 * S, .2, 0, 6.29); ctx.fill();
+  }
+
+  // ground sparkles streaming past
+  for (const g of groundSparkles) {
+    const a = .2 + .5 * (0.5 + 0.5 * Math.sin(time * 2.2 + g.ph));
+    ctx.fillStyle = "rgba(255,255,255," + a.toFixed(2) + ")";
+    ctx.beginPath(); ctx.arc(wrapX(g.fx, scrollGround, W + 260, 40), g.fy * H, g.rad, 0, 6.29); ctx.fill();
+  }
+
+  // grass tufts poking through the snow, streaming past
+  ctx.lineCap = "round";
+  for (const t of tufts) {
+    const x = wrapX(t.fx, scrollGround, W + 260, 30), y = groundY + t.lane * S;
+    const sway = Math.sin(time * 1.6 + t.ph) * 1.6;
+    ctx.strokeStyle = "#9CC184"; ctx.lineWidth = 1.8 * S;
+    ctx.beginPath();
+    ctx.moveTo(x, y); ctx.quadraticCurveTo(x - 3 * S, y - t.h * .6 * S, x - 5 * S + sway, y - t.h * S);
+    ctx.moveTo(x + 2 * S, y); ctx.quadraticCurveTo(x + 2 * S, y - t.h * .7 * S, x + 3 * S + sway, y - (t.h + 2) * S);
+    ctx.moveTo(x + 4 * S, y); ctx.quadraticCurveTo(x + 6 * S, y - t.h * .5 * S, x + 8 * S + sway, y - (t.h - 2) * S);
+    ctx.stroke();
+  }
+}
+
+/* ---------- drawing: the baton ---------- */
+function drawBaton(x, y, angle, s) {
+  ctx.save();
+  ctx.translate(x, y); ctx.rotate(angle);
+  // ribbons fluttering at the tail end
+  ctx.fillStyle = "#E45B4F";
+  const fl = Math.sin(time * 9) * .35;
+  ctx.save(); ctx.translate(-3 * s, 0); ctx.rotate(-.5 + fl);
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-11 * s, -4 * s); ctx.lineTo(-9 * s, 2 * s); ctx.closePath(); ctx.fill();
+  ctx.restore();
+  ctx.save(); ctx.translate(-3 * s, 0); ctx.rotate(.5 - fl);
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-11 * s, 4 * s); ctx.lineTo(-9 * s, -2 * s); ctx.closePath(); ctx.fill();
+  ctx.restore();
+  // golden capsule
+  ctx.fillStyle = "#F6C453";
+  rr(-4 * s, -4.2 * s, 32 * s, 8.4 * s, 4.2 * s); ctx.fill();
+  ctx.fillStyle = "#E8A93D";
+  rr(6 * s, -4.2 * s, 4 * s, 8.4 * s, 2 * s); ctx.fill();
+  rr(18 * s, -4.2 * s, 4 * s, 8.4 * s, 2 * s); ctx.fill();
+  ctx.fillStyle = "rgba(255,255,255,.75)";
+  rr(-1 * s, -4.2 * s, 8 * s, 3 * s, 1.5 * s); ctx.fill();
+  // star tip
+  ctx.fillStyle = "#FFD873";
+  star4(31 * s, 0, 6 * s, time * 1.5); ctx.fill();
+  ctx.restore();
+}
+
+/* ---------- drawing: horse ---------- */
+function horseLeg(hipX, hipY, ph, amp, col, hoofCol, raised) {
+  let upperAng, lowerAng;
+  if (raised) {
+    upperAng = 2.45 + Math.sin(time * 5.5) * .16;
+    lowerAng = upperAng - .55 + Math.sin(time * 5.5) * .38;
+  } else {
+    upperAng = .05 + Math.sin(horse.gallop + ph) * .72 * amp;
+    lowerAng = upperAng - .3 * amp + Math.sin(horse.gallop + ph + 1.3) * .6 * amp;
+  }
+  const kx = hipX + Math.sin(upperAng) * 24, ky = hipY + Math.cos(upperAng) * 24;
+  const fx = kx + Math.sin(lowerAng) * 19, fy = ky + Math.cos(lowerAng) * 19;
+  ctx.strokeStyle = col; ctx.lineCap = "round";
+  ctx.lineWidth = 9.5; ctx.beginPath(); ctx.moveTo(hipX, hipY); ctx.lineTo(kx, ky); ctx.stroke();
+  ctx.lineWidth = 7.5; ctx.beginPath(); ctx.moveTo(kx, ky); ctx.lineTo(fx, fy); ctx.stroke();
+  // hoof
+  ctx.save(); ctx.translate(fx, fy); ctx.rotate(lowerAng);
+  ctx.fillStyle = hoofCol;
+  rr(-4.5, -2, 10, 6.5, 3); ctx.fill();
+  ctx.restore();
+}
+
+function drawHorse() {
+  if (horse.gone) return;   // camera has travelled on past the horse
+  const cruise = cruiseSpeed();
+  const sn = clamp(horse.speed / cruise, 0, 1.15);
+  const feetY = horseFeetY();
+  const bob = -Math.abs(Math.sin(horse.gallop)) * 3 * sn - Math.sin(time * 2) * .8 * (1 - sn);
+
+  // shadow
+  ctx.fillStyle = "rgba(90,130,175,.18)";
+  ctx.beginPath(); ctx.ellipse(horse.x, feetY + 5, 54 * S * Math.max(Math.abs(horse.flip), .15), 7 * S, 0, 0, 6.29); ctx.fill();
+
+  ctx.save();
+  ctx.translate(horse.x, feetY + bob);
+  // facing mirror + turn-flip squash (flip eases 1 -> -1 while turning)
+  ctx.scale(horse.facing * S * (horse.flip === 0 ? .001 : horse.flip), S);
+  const pitch = Math.sin(horse.gallop) * .05 * sn;
+  ctx.rotate(pitch);
+
+  const BODY = "#FFF3E2", SHADE = "#F0D7B8", DARK = "#EBCFA9";
+  const MANE = "#F0A868", MANE_D = "#E08F4E";
+
+  // far legs
+  horseLeg(34, -42, .5, sn, DARK, "#96755C", false);
+  horseLeg(-38, -42, Math.PI + .5, sn, DARK, "#96755C", false);
+
+  // tail (streams back, more horizontal at gallop)
+  const tw = Math.sin(time * 3.2 + horse.gallop * .5) * 4;
+  ctx.lineCap = "round";
+  const tailEndY = lerp(-30, -48, sn) + tw;
+  ctx.strokeStyle = MANE_D; ctx.lineWidth = 10;
+  ctx.beginPath(); ctx.moveTo(-48, -68);
+  ctx.quadraticCurveTo(-74, -62 + tw * .5, -84, tailEndY); ctx.stroke();
+  ctx.strokeStyle = MANE; ctx.lineWidth = 6.5;
+  ctx.beginPath(); ctx.moveTo(-48, -66);
+  ctx.quadraticCurveTo(-70, -58 + tw * .5, -78, tailEndY + 5); ctx.stroke();
+
+  // body
+  ctx.fillStyle = BODY;
+  ctx.beginPath(); ctx.ellipse(0, -58, 54, 29, 0, 0, 6.29); ctx.fill();
+  ctx.fillStyle = "rgba(255,249,239,.85)";
+  ctx.beginPath(); ctx.ellipse(3, -49, 40, 17, 0, 0, 6.29); ctx.fill();
+  ctx.fillStyle = "rgba(246,222,195,.6)";
+  ctx.beginPath(); ctx.ellipse(-24, -63, 20, 13, -.3, 0, 6.29); ctx.fill();
+
+  // neck
+  ctx.fillStyle = BODY;
+  ctx.beginPath();
+  ctx.moveTo(24, -50);
+  ctx.quadraticCurveTo(40, -72, 54, -86);
+  ctx.lineTo(70, -72);
+  ctx.quadraticCurveTo(58, -56, 46, -42);
+  ctx.closePath(); ctx.fill();
+
+  // mane scallops along the neck crest
+  ctx.fillStyle = MANE;
+  const manePts = [[56, -94, 8], [50, -84, 9], [43, -73, 8.5], [37, -62, 8], [31, -52, 7]];
+  for (const p of manePts) { ctx.beginPath(); ctx.arc(p[0], p[1], p[2], 0, 6.29); ctx.fill(); }
+  ctx.fillStyle = MANE_D;
+  ctx.beginPath(); ctx.arc(31, -50, 5.5, 0, 6.29); ctx.fill();
+
+  // scarf band + fluttering tail
+  const flut = Math.sin(time * 7 + horse.x * .02) * 4 * (.35 + sn);
+  ctx.fillStyle = "#F08070";
+  ctx.beginPath();
+  ctx.moveTo(28, -58);
+  ctx.quadraticCurveTo(2, -60 + flut * .4, -24, -50 + flut);
+  ctx.lineTo(-22, -40 + flut);
+  ctx.quadraticCurveTo(4, -48 + flut * .4, 28, -46);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#FFE3D9";
+  rr(-26, -50 + flut, 5, 11, 2); ctx.fill();
+  ctx.save(); ctx.translate(38, -58); ctx.rotate(-.55);
+  ctx.fillStyle = "#F08070"; rr(-15, -7, 34, 14, 7); ctx.fill();
+  ctx.fillStyle = "#FFE3D9"; rr(-6, -7, 4.5, 14, 2); ctx.fill(); rr(4, -7, 4.5, 14, 2); ctx.fill();
+  ctx.restore();
+
+  // head
+  ctx.save();
+  ctx.translate(58 + horse.headExt * 8, -86 + horse.headExt * 6);
+  ctx.rotate(horse.headPitch + horse.headExt * .18);
+  // ear
+  ctx.save(); ctx.translate(-9, -11); ctx.rotate(-.45);
+  ctx.fillStyle = SHADE;
+  ctx.beginPath(); ctx.moveTo(-5, 4); ctx.quadraticCurveTo(0, -13, 6, -10); ctx.quadraticCurveTo(7, -1, 4, 5); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#F7C8C8";
+  ctx.beginPath(); ctx.moveTo(-1.5, 1); ctx.quadraticCurveTo(0, -8, 3.5, -6); ctx.quadraticCurveTo(4, 0, 2, 2.5); ctx.closePath(); ctx.fill();
+  ctx.restore();
+  // skull
+  ctx.fillStyle = BODY;
+  ctx.beginPath(); ctx.ellipse(0, 0, 17, 15, .1, 0, 6.29); ctx.fill();
+  // muzzle
+  ctx.fillStyle = "#FFE9D2";
+  ctx.beginPath(); ctx.ellipse(16, 8, 16, 10.5, .28, 0, 6.29); ctx.fill();
+  // forelock
+  ctx.fillStyle = MANE;
+  [[-4, -14, 6], [4, -16, 6.5], [11, -13, 5]].forEach(p => { ctx.beginPath(); ctx.arc(p[0], p[1], p[2], 0, 6.29); ctx.fill(); });
+  // eye
+  if (horse.eyeHappy) {
+    ctx.strokeStyle = "#3B2E2A"; ctx.lineWidth = 2.2; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.arc(4, -2, 4.2, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+  } else {
+    ctx.fillStyle = "#3B2E2A";
+    ctx.beginPath(); ctx.ellipse(4, -3, 3.1, 4.1, 0, 0, 6.29); ctx.fill();
+    ctx.fillStyle = "#fff";
+    ctx.beginPath(); ctx.arc(5.2, -4.6, 1.2, 0, 6.29); ctx.fill();
+  }
+  // nostril + smile
+  ctx.fillStyle = "#C08A68";
+  ctx.beginPath(); ctx.arc(27, 9, 2, 0, 6.29); ctx.fill();
+  ctx.strokeStyle = "#B07B5E"; ctx.lineWidth = 1.8; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.arc(19, 11, 4.5, .3, 1.5); ctx.stroke();
+  // blush
+  ctx.fillStyle = "rgba(244,155,177,.55)";
+  ctx.beginPath(); ctx.ellipse(12, 5, 5.5, 3.4, .2, 0, 6.29); ctx.fill();
+  ctx.restore();
+
+  // baton carried in the mouth (before handover)
+  if (batonHolder === "horse") drawBaton(66, -72, -.45 + Math.sin(time * 3) * .07, 1);
+
+  // near legs (raised front leg while waving)
+  horseLeg(-40, -42, Math.PI, sn, BODY, "#8A6A55", false);
+  horseLeg(36, -42, 0, sn, BODY, "#8A6A55", horse.waving);
+
+  ctx.restore();
+}
+
+/* ---------- drawing: sheep ---------- */
+function sheepLeg(hipX, hipY, ph, amp, col, raised) {
+  let a1, a2;
+  if (raised) {
+    // waving paw: lifted beside the cheek, wiggling
+    a1 = 2.25 + Math.sin(time * 6) * .28;
+    a2 = a1 - .55 + Math.sin(time * 6) * .38;
+  } else {
+    a1 = Math.sin(sheep.trot + ph) * .55 * amp;
+    a2 = a1 * 1.4;
+  }
+  const kx = hipX + Math.sin(a1) * 12, ky = hipY + Math.cos(a1) * 12;
+  const fx = kx + Math.sin(a2) * 11, fy = ky + Math.cos(a2) * 11;
+  ctx.strokeStyle = col; ctx.lineCap = "round"; ctx.lineWidth = 6.5;
+  ctx.beginPath(); ctx.moveTo(hipX, hipY); ctx.lineTo(kx, ky); ctx.lineTo(fx, fy); ctx.stroke();
+  ctx.fillStyle = "#A97B57";
+  ctx.beginPath(); ctx.arc(fx, fy, 3.4, 0, 6.29); ctx.fill();
+}
+
+function drawSheep() {
+  if (sheep.x > W + 120 || sheep.x < -160) return;   // off-screen
+  const cruise = cruiseSpeed();
+  const sn = clamp(sheep.speed / cruise, 0, 1.15);
+  const feetY = sheepFeetY();
+  const spinP = 1 - sheep.spin;                       // 0 -> 1 during spin/hop
+  let flipSquash = 1, spinHop = 0;
+  if (sheep.spin > 0 && sheep.spinMode === "turn") {
+    flipSquash = Math.cos(spinP * Math.PI);           // 1 -> -1 through zero
+    spinHop = Math.sin(spinP * Math.PI) * 16;
+  } else if (sheep.spin > 0 && sheep.spinMode === "hop") {
+    flipSquash = 1 - Math.sin(spinP * Math.PI) * .28; // squash-stretch, facing kept
+    spinHop = Math.sin(spinP * Math.PI) * 14;
+  }
+  const hop = spinHop
+            + Math.abs(Math.sin(sheep.trot)) * 3.5 * sn
+            + (phase === PHASE.GREET ? (sheep.greetHop || 0) : 0);
+
+  ctx.fillStyle = "rgba(90,130,175,.18)";
+  ctx.beginPath(); ctx.ellipse(sheep.x, feetY + 4, 42 * S * (sheep.scaleMul || 1) * Math.abs(flipSquash || .2), 6 * S, 0, 0, 6.29); ctx.fill();
+
+  const s = S * (sheep.scaleMul || 1);
+  ctx.save();
+  ctx.translate(sheep.x, feetY - hop);
+  ctx.scale(sheep.facing * s * (flipSquash === 0 ? .001 : flipSquash), s);
+  const breathe = Math.sin(time * 2.2) * .8 * (1 - sn);
+  ctx.translate(0, breathe);
+
+  // far little legs
+  sheepLeg(22, -24, Math.PI, Math.max(sn, sheep.arrived ? 0 : .3), "#D9BE9C");
+  sheepLeg(-24, -24, 0, Math.max(sn, sheep.arrived ? 0 : .3), "#D9BE9C");
+
+  // tail puff
+  ctx.fillStyle = "#FFFDF7";
+  ctx.beginPath(); ctx.arc(-42, -46, 8.5, 0, 6.29); ctx.fill();
+
+  // fluffy body: base + shade bumps + white bumps
+  ctx.fillStyle = "#F3E8D4";
+  for (const b of WOOL_BUMPS) { if (b[1] > -38) { ctx.beginPath(); ctx.arc(b[0], b[1] + 3, b[2], 0, 6.29); ctx.fill(); } }
+  ctx.fillStyle = "#FFFDF7";
+  ctx.beginPath(); ctx.ellipse(0, -38, 42, 27, 0, 0, 6.29); ctx.fill();
+  for (const b of WOOL_BUMPS) { ctx.beginPath(); ctx.arc(b[0], b[1], b[2], 0, 6.29); ctx.fill(); }
+  ctx.fillStyle = "#FFFFFF";
+  ctx.beginPath(); ctx.ellipse(-6, -48, 26, 15, -.1, 0, 6.29); ctx.fill();
+
+  // near little legs (front one waves goodbye when raised)
+  sheepLeg(26, -24, 0, Math.max(sn, sheep.arrived ? 0 : .3), "#E8CBA8", sheep.waving);
+  sheepLeg(-26, -24, Math.PI, Math.max(sn, sheep.arrived ? 0 : .3), "#E8CBA8", false);
+
+  // scarf
+  const flut = Math.sin(time * 6.5 + sheep.x * .03) * 3.5 * (.3 + sn);
+  ctx.fillStyle = "#7FB6DE";
+  ctx.beginPath();
+  ctx.moveTo(20, -36);
+  ctx.quadraticCurveTo(-4, -34 + flut * .4, -26, -24 + flut);
+  ctx.lineTo(-24, -15 + flut);
+  ctx.quadraticCurveTo(-2, -24 + flut * .4, 20, -27);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#EAF6FF"; rr(-27, -24 + flut, 4.5, 9.5, 2); ctx.fill();
+  ctx.save(); ctx.translate(29, -42); ctx.rotate(-.5);
+  ctx.fillStyle = "#7FB6DE"; rr(-13, -6, 27, 13, 6.5); ctx.fill();
+  ctx.fillStyle = "#EAF6FF"; rr(-3, -6, 4, 13, 2); ctx.fill();
+  ctx.restore();
+
+  // head
+  ctx.save();
+  ctx.translate(40 + sheep.headExt * 5, -54);
+  ctx.rotate(sheep.headPitch - sheep.headExt * .12);
+  // far ear
+  ctx.fillStyle = "#EFC9A0";
+  ctx.beginPath(); ctx.ellipse(-13, -3, 10, 5.5, .55, 0, 6.29); ctx.fill();
+  // face
+  ctx.fillStyle = "#F7DCB9";
+  ctx.beginPath(); ctx.ellipse(4, 0, 17, 15, .12, 0, 6.29); ctx.fill();
+  ctx.fillStyle = "#FBEEDB";
+  ctx.beginPath(); ctx.ellipse(13, 5, 10, 8, .2, 0, 6.29); ctx.fill();
+  // fluffy topknot
+  ctx.fillStyle = "#FFFDF7";
+  [[-3, -13, 7], [5, -15, 6.5], [12, -11, 5]].forEach(p => { ctx.beginPath(); ctx.arc(p[0], p[1], p[2], 0, 6.29); ctx.fill(); });
+  // bow on the ear
+  ctx.save(); ctx.translate(-9, -9); ctx.rotate(-.3);
+  ctx.fillStyle = "#F49BC1";
+  ctx.beginPath(); ctx.ellipse(-5.5, 0, 5.5, 3.4, -.5, 0, 6.29); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(5.5, 0, 5.5, 3.4, .5, 0, 6.29); ctx.fill();
+  ctx.fillStyle = "#F6C453";
+  ctx.beginPath(); ctx.arc(0, 0, 2.6, 0, 6.29); ctx.fill();
+  ctx.restore();
+  // eye
+  if (sheep.eyeHappy) {
+    ctx.strokeStyle = "#3B2E2A"; ctx.lineWidth = 2; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.arc(6, -2, 4, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+  } else {
+    ctx.fillStyle = "#3B2E2A";
+    ctx.beginPath(); ctx.ellipse(6, -3, 2.8, 3.7, 0, 0, 6.29); ctx.fill();
+    ctx.fillStyle = "#fff";
+    ctx.beginPath(); ctx.arc(7, -4.4, 1.1, 0, 6.29); ctx.fill();
+    ctx.strokeStyle = "#3B2E2A"; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(8.5, -6); ctx.lineTo(10.5, -7.5); ctx.stroke();
+  }
+  // nostrils + smile + blush
+  ctx.fillStyle = "#C08A68";
+  ctx.beginPath(); ctx.arc(19, 5, 1.4, 0, 6.29); ctx.fill();
+  ctx.beginPath(); ctx.arc(16, 8.5, 1.3, 0, 6.29); ctx.fill();
+  ctx.strokeStyle = "#B07B5E"; ctx.lineWidth = 1.7; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.arc(12, 8, 4.2, .3, 1.6); ctx.stroke();
+  ctx.fillStyle = "rgba(244,155,177,.6)";
+  ctx.beginPath(); ctx.ellipse(1, 6, 5, 3.2, .2, 0, 6.29); ctx.fill();
+  ctx.restore();
+
+  // baton carried proudly from the catch, through the goodbye wave, and off running
+  if (batonHolder === "sheep" && phase !== PHASE.HANDOVER)
+    drawBaton(46, -40, .55 + Math.sin(time * 8) * .1, 1);
+
+  ctx.restore();
+}
+
+/* ---------- drawing: foreground particles ---------- */
+function drawParticles() {
+  // snow puffs kicked up by hooves
+  for (const p of puffs) {
+    const a = .55 * (1 - p.life / p.max);
+    ctx.fillStyle = "rgba(255,255,255," + a.toFixed(2) + ")";
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.29); ctx.fill();
+  }
+  // hearts
+  for (const h of hearts) {
+    const t = h.life / h.max;
+    const a = t < .15 ? t / .15 : 1 - Math.max(0, (t - .6) / .4);
+    ctx.save();
+    ctx.globalAlpha = clamp(a, 0, 1);
+    ctx.fillStyle = "#F79EB4";
+    heartPath(h.x, h.y, h.s * (0.7 + t * .4) * S);
+    ctx.fill();
+    ctx.restore();
+  }
+  // sparkles
+  for (const p of sparks) {
+    const t = p.life / p.max;
+    ctx.save();
+    ctx.globalAlpha = clamp(1 - t, 0, 1);
+    ctx.fillStyle = p.col;
+    star4(p.x, p.y, p.size * (1 - t * .5), p.rot);
+    ctx.fill();
+    ctx.restore();
+  }
+  // falling snow (front layer)
+  ctx.fillStyle = "#FFFFFF";
+  for (const f of flakes) {
+    ctx.globalAlpha = f.a;
+    ctx.beginPath(); ctx.arc(f.x, f.y, f.rad, 0, 6.29); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* ---------- baton during handover (world space) ---------- */
+function drawFlyingBaton() {
+  if (batonHolder !== "hand") return;
+  const a = horseMouth(), b = sheepMouth();
+  const x = lerp(a.x, b.x, batonT);
+  const y = lerp(a.y, b.y, batonT) - Math.sin(batonT * Math.PI) * 58 * S;
+  drawBaton(x, y, -.5 + batonT * 2.4, S);
+}
+
+/* ---------- main loop ---------- */
+let lastTs = 0;
+function frame(ts) {
+  const dt = clamp((ts - lastTs) / 1000, 0, .033) || 0;
+  lastTs = ts;
+  if (dt > 0) update(dt);
+
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  drawBackground();
+  drawHorse();
+  drawSheep();
+  drawFlyingBaton();
+  drawParticles();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ---------- interaction ---------- */
+function tapPoint(e) {
+  const r = canvas.getBoundingClientRect();
+  return { x: e.clientX - r.left, y: e.clientY - r.top };
+}
+
+card.addEventListener("pointerdown", e => {
+  if (e.target.closest("button")) return;
+  e.preventDefault();
+  initAudio();
+  const p = tapPoint(e);
+  if (phase === PHASE.RUN1) {
+    startApproach();
+    spawnSpark(p.x, p.y, { n: 8, speed: 80, size: 6 });
+  } else if (phase === PHASE.RUN2) {
+    // delighted little hop + sparkles wherever you tap in the finale
+    const nearSheep = Math.abs(p.x - sheep.x) < 90 * S && p.y > sheepFeetY() - 110 * S;
+    if (nearSheep && sheep.spin === 0) { sheep.spin = 1; sheep.spinMode = "hop"; }
+    spawnSpark(p.x, p.y, { n: 7, speed: 75, size: 6 });
+    if (nearSheep) spawnHeart(p.x, p.y - 16);
+  } else {
+    spawnSpark(p.x, p.y, { n: 5, speed: 65, size: 5 });
+  }
+});
+
+replayBtn.addEventListener("pointerdown", e => e.stopPropagation());
+replayBtn.addEventListener("click", e => {
+  e.stopPropagation();
+  initAudio();
+  resetCard();
+});
+
+window.addEventListener("keydown", e => {
+  if (e.code === "Space" || e.code === "Enter") {
+    // never hijack typing or button activation in the sender editor
+    const t = e.target;
+    if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "BUTTON")) return;
+    if (!editorScreen.hidden) return;
+    if (document.activeElement === replayBtn) return;
+    e.preventDefault();
+    initAudio();
+    if (phase === PHASE.RUN1) startApproach();
+  }
+});
+
+/* gentle desktop tilt (very subtle, skipped for reduced motion / touch) */
+if (!reducedMotion && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+  card.addEventListener("pointermove", e => {
+    const r = card.getBoundingClientRect();
+    const dx = (e.clientX - r.left) / r.width - .5;
+    const dy = (e.clientY - r.top) / r.height - .5;
+    card.style.transform = "perspective(1100px) rotateY(" + (dx * 3).toFixed(2) + "deg) rotateX(" + (-dy * 3).toFixed(2) + "deg)";
+  });
+  card.addEventListener("pointerleave", () => { card.style.transform = ""; });
+}
+
+/* ---------- Personalized greeting (?name=Name share links) ---------- */
+function sanitizeName(raw) {
+  return (raw || "")
+    .replace(/[\u0000-\u001F\u007F]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 30);
+}
+
+function buildShareUrl(name) {
+  const base = (location.origin && location.origin !== "null")
+    ? location.origin + location.pathname
+    : location.href.split("?")[0].split("#")[0];
+  return base + "?name=" + encodeURIComponent(name);
+}
+
+function applyRecipientName(name) {
+  recipientName = name;
+  dearEl.textContent = "Dear " + name + ",";
+  document.body.classList.add("has-dear");
+}
+
+function initPersonalization() {
+  const params = new URLSearchParams(location.search);
+  const name = sanitizeName(params.get("name") || params.get("to") || "");
+  if (name) {
+    // Recipient mode: the editor screen stays hidden (its default state in
+    // the markup), so the visitor sees ONLY the animated greeting card.
+    document.body.classList.add("personalized");
+    applyRecipientName(name);
+    document.title = "Happy New Year, Dear " + name + "!";
+    card.setAttribute("aria-label",
+      "Animated New Year greeting card for " + name + ". A horse passes the baton to a sheep, welcoming 2027. Tap to play.");
+  } else {
+    // Sender mode: show the separate editor screen over the card.
+    editorScreen.hidden = false;
+  }
+}
+
+function handleCreate() {
+  const name = sanitizeName(nameInput.value);
+  if (!name) {
+    nameInput.classList.remove("shake");
+    void nameInput.offsetWidth;
+    nameInput.classList.add("shake");
+    nameInput.focus();
+    return;
+  }
+  applyRecipientName(name);   // live preview in the card as well
+  shareInput.value = buildShareUrl(name);
+  shareRow.hidden = false;
+  panelNote.hidden = true;
+  copyMsg.textContent = "Personalized link for " + name + " is ready. Use Copy Link to share it.";
+  copyBtn.textContent = "Copy Link";
+}
+
+createForm.addEventListener("submit", e => {
+  e.preventDefault();
+  handleCreate();
+});
+
+nameInput.addEventListener("input", () => {
+  if (!shareRow.hidden && sanitizeName(nameInput.value) !== recipientName) {
+    shareRow.hidden = true;
+    panelNote.hidden = false;
+  }
+});
+
+shareInput.addEventListener("click", () => {
+  shareInput.select();
+  shareInput.setSelectionRange(0, 9999);
+});
+
+let copyResetTimer = null;
+copyBtn.addEventListener("click", async () => {
+  const text = shareInput.value;
+  if (!text) return;
+  let ok = false;
+  try {
+    await navigator.clipboard.writeText(text);
+    ok = true;
+  } catch (err) {
+    shareInput.select();
+    shareInput.setSelectionRange(0, 9999);
+    try { ok = document.execCommand("copy"); } catch (err2) { ok = false; }
+  }
+  copyBtn.textContent = ok ? "Copied ✓" : "Press & hold to copy";
+  copyMsg.textContent = ok ? "Personalized link copied to clipboard." : "Copy failed — select the link and copy it manually.";
+  if (ok) shareInput.blur();
+  clearTimeout(copyResetTimer);
+  copyResetTimer = setTimeout(() => { copyBtn.textContent = "Copy Link"; }, 2200);
+});
+
+/* Sender preview flow: editor screen <-> card, without touching the card layout */
+previewBtn.addEventListener("click", () => {
+  editorScreen.hidden = true;
+  editChip.hidden = false;
+});
+
+editChip.addEventListener("pointerdown", e => e.stopPropagation());
+editChip.addEventListener("click", e => {
+  e.stopPropagation();
+  editorScreen.hidden = false;
+  editChip.hidden = true;
+});
+
+initPersonalization();
+
+liveEl.textContent = "2026. Tap anywhere to pass the baton.";
+</script>
+</body>
+</html>
