@@ -139,19 +139,26 @@
   body.ja .dear {
     font-family: "Caveat", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", cursive;
     letter-spacing: .02em;
+    white-space: nowrap;
+    font-size: clamp(24px, 8vw, 40px);
+    font-size: clamp(24px, 8.4cqw, 42px);
   }
   body.ja .greeting {
     font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
-    letter-spacing: .02em;
-    font-size: clamp(28px, 8.5vw, 42px);
-    font-size: clamp(28px, 8.8cqw, 44px);
+    letter-spacing: .01em;
+    white-space: nowrap;
+    /* sized so all 11 glyphs fit one line at every card width */
+    font-size: clamp(20px, 7vw, 36px);
+    font-size: clamp(20px, 7.4cqw, 38px);
   }
+  body.ja .sub { white-space: nowrap; letter-spacing: .08em; }
 
   .greeting {
     margin-top: .12em;
     font-family: "Caveat", "Segoe Script", cursive;
     font-weight: 700;
     line-height: 1.05;
+    white-space: nowrap;
     color: #DE6B57;
     font-size: clamp(36px, 10vw, 56px);
     font-size: clamp(36px, 11cqw, 58px);
@@ -1498,16 +1505,16 @@ function drawSheep() {
   sheepLeg(26, -24, 0, Math.max(sn, sheep.arrived ? 0 : .3), "#E8CBA8", sheep.waving);
   sheepLeg(-26, -24, Math.PI, Math.max(sn, sheep.arrived ? 0 : .3), "#E8CBA8", false);
 
-  // scarf
-  const flut = Math.sin(time * 6.5 + sheep.x * .03) * 3.5 * (.3 + sn);
+  // scarf: tail streamed upward and backward, well clear of the hind legs
+  const flut = Math.sin(time * 6.5 + sheep.x * .03) * 4.2 * (.3 + sn);
   ctx.fillStyle = "#7FB6DE";
   ctx.beginPath();
-  ctx.moveTo(20, -36);
-  ctx.quadraticCurveTo(-4, -34 + flut * .4, -26, -24 + flut);
-  ctx.lineTo(-24, -15 + flut);
-  ctx.quadraticCurveTo(-2, -24 + flut * .4, 20, -27);
+  ctx.moveTo(18, -43);
+  ctx.quadraticCurveTo(-14, -52 + flut * .4, -46, -48 + flut);
+  ctx.lineTo(-44, -39 + flut);
+  ctx.quadraticCurveTo(-12, -42 + flut * .4, 18, -34);
   ctx.closePath(); ctx.fill();
-  ctx.fillStyle = "#EAF6FF"; rr(-27, -24 + flut, 4.5, 9.5, 2); ctx.fill();
+  ctx.fillStyle = "#EAF6FF"; rr(-47, -48 + flut, 4.5, 9.5, 2); ctx.fill();
   ctx.save(); ctx.translate(29, -42); ctx.rotate(-.5);
   ctx.fillStyle = "#7FB6DE"; rr(-13, -6, 27, 13, 6.5); ctx.fill();
   ctx.fillStyle = "#EAF6FF"; rr(-3, -6, 4, 13, 2); ctx.fill();
