@@ -11,7 +11,7 @@
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Caveat:wght@600;700&family=Noto+Sans+JP:wght@500;700&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; }
 
@@ -132,6 +132,20 @@
 
   body.has-dear .dear { display: block; }
   .dear.show { opacity: 1; transform: translateY(0) scale(1); }
+
+  /* Japanese typography: rounded gothic stack that renders cleanly on
+     iOS (Hiragino), Android and desktop (Noto Sans JP loaded above) */
+  body.ja { font-family: "Fredoka", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif; }
+  body.ja .dear {
+    font-family: "Caveat", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", cursive;
+    letter-spacing: .02em;
+  }
+  body.ja .greeting {
+    font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
+    letter-spacing: .02em;
+    font-size: clamp(28px, 8.5vw, 42px);
+    font-size: clamp(28px, 8.8cqw, 44px);
+  }
 
   .greeting {
     margin-top: .12em;
@@ -353,6 +367,30 @@
     box-shadow: 0 8px 18px rgba(74,144,196,.35);
   }
 
+  .lang-switch {
+    display: inline-flex;
+    gap: 3px;
+    padding: 3px;
+    border-radius: 999px;
+    background: #E3F0FB;
+    align-self: flex-start;
+  }
+
+  .panel .lang-btn {
+    background: transparent;
+    box-shadow: none;
+    color: #42688C;
+    min-height: 40px;
+    padding: 8px 18px;
+    border-radius: 999px;
+  }
+
+  .panel .lang-btn.active {
+    background: linear-gradient(160deg, #F08A76, #E2705A);
+    color: #fff;
+    box-shadow: 0 6px 14px rgba(226,112,90,.35);
+  }
+
   .panel-note {
     margin: 0;
     font-size: 12px;
@@ -410,9 +448,13 @@
 
 <div class="editor-screen" id="editorScreen" hidden>
   <section class="panel" aria-label="Create a personalized greeting">
-    <h2 class="panel-title">Send a personalized New Year card</h2>
+    <h2 class="panel-title" id="panelTitle">Send a personalized New Year card</h2>
     <form id="createForm" novalidate>
-      <label for="nameInput">Recipient's name</label>
+      <div class="lang-switch" role="group" aria-label="Language / 言語">
+        <button type="button" id="langEnBtn" class="lang-btn active" aria-pressed="true">English</button>
+        <button type="button" id="langJaBtn" class="lang-btn" aria-pressed="false">日本語</button>
+      </div>
+      <label for="nameInput" id="nameLabel">Recipient's name</label>
       <div class="panel-row">
         <input id="nameInput" type="text" name="name" placeholder="e.g. Alice" maxlength="30" autocomplete="off" autocapitalize="words" enterkeyhint="done">
         <button id="createBtn" type="submit">Generate Personal Link</button>
@@ -456,7 +498,74 @@ const shareInput = document.getElementById("shareInput");
 const copyBtn = document.getElementById("copyBtn");
 const copyMsg = document.getElementById("copyMsg");
 const panelNote = document.getElementById("panelNote");
+const panelTitleEl = document.getElementById("panelTitle");
+const nameLabelEl = document.getElementById("nameLabel");
+const createBtn = document.getElementById("createBtn");
+const langEnBtn = document.getElementById("langEnBtn");
+const langJaBtn = document.getElementById("langJaBtn");
 let recipientName = "";
+let lang = "en";   // current card language: "en" | "ja"
+
+/* All user-facing strings, per language. The chosen language is stored in
+   the share URL (?lang=ja) and applied on load, so it stays consistent
+   for the whole animation. */
+const STR = {
+  en: {
+    dear: n => "Dear " + n + ",",
+    greeting: "Happy New Year!",
+    sub: "Wishing you warmth, wonder & fluffy joy",
+    hint: "Tap anywhere to pass the baton",
+    replay: "Replay the magic",
+    title: n => "Happy New Year, Dear " + n + "!",
+    ariaCard: n => "Animated New Year greeting card for " + n + ". Tap to play.",
+    panelTitle: "Send a personalized New Year card",
+    nameLabel: "Recipient's name",
+    placeholder: "e.g. Alice",
+    generate: "Generate Personal Link",
+    copy: "Copy Link",
+    copied: "Copied ✓",
+    copyFail: "Press & hold to copy",
+    note: "Type a name and generate a shareable link — they'll see “Dear …” in the card. No sign-up needed.",
+    preview: "Preview the greeting →",
+    editChip: "✎ Edit greeting",
+    liveReset: "2026. Tap anywhere to pass the baton.",
+    liveApproach: "The horse slows down to meet the sheep.",
+    liveWave: "The horse and the sheep wave goodbye to each other.",
+    liveRun: "Happy New Year! The sheep runs happily into 2027.",
+    copiedSr: "Personalized link copied to clipboard.",
+    copyFailSr: "Copy failed — select the link and copy it manually.",
+    readySr: n => "Personalized link for " + n + " is ready. Use Copy Link to share it."
+  },
+  ja: {
+    dear: n => n + ([...n].some(ch => {
+      const c = ch.codePointAt(0);
+      return (c >= 0x3040 && c <= 0x30ff) || (c >= 0x4e00 && c <= 0x9fff);
+    }) ? "へ" : " へ"),
+    greeting: "あけましておめでとう！",
+    sub: "心温まる素敵な一年になりますように",
+    hint: "画面をタップしてバトンを渡そう",
+    replay: "もう一度見る",
+    title: n => n + " へ、あけましておめでとう！",
+    ariaCard: n => n + "さん宛のアニメーション新年カード。タップして再生。",
+    panelTitle: "パーソナル新年カードを送ろう",
+    nameLabel: "お名前",
+    placeholder: "例：アリス",
+    generate: "パーソナルリンクを作成",
+    copy: "リンクをコピー",
+    copied: "コピーしました ✓",
+    copyFail: "長押しでコピー",
+    note: "名前を入力してリンクを作成すると、カードに「○○ へ」と表示されます。登録不要です。",
+    preview: "グリーティングをプレビュー →",
+    editChip: "✎ 編集する",
+    liveReset: "2026年。画面をタップしてバトンを渡そう。",
+    liveApproach: "馬がゆっくり止まって、羊と出会います。",
+    liveWave: "馬と羊がお別れの手を振ります。",
+    liveRun: "あけましておめでとう！羊が2027年へ駆けていきます。",
+    copiedSr: "パーソナルリンクをクリップボードにコピーしました。",
+    copyFailSr: "コピーに失敗しました。リンクを選択して手動でコピーしてください。",
+    readySr: n => n + " へのパーソナルリンクができました。リンクをコピーして送ってください。"
+  }
+};
 
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -694,7 +803,7 @@ function startApproach() {
   sheep.x = W + 85; sheep.speed = 0; sheep.arrived = false;
   sheep.facing = -1; sheep.lane = 12 * S;
   chime([880], .03);
-  liveEl.textContent = "The horse slows down to meet the sheep.";
+  liveEl.textContent = STR[lang].liveApproach;
 }
 
 function startGreet() {
@@ -725,7 +834,7 @@ function startWave() {
   sheep.waving = true; sheep.eyeHappy = true;
   heartTimer = 0;
   chime([1174, 1568], .035);
-  liveEl.textContent = "The horse and the sheep wave goodbye to each other.";
+  liveEl.textContent = STR[lang].liveWave;
 }
 
 function startRun2() {
@@ -740,7 +849,7 @@ function startRun2() {
   horse.mode = "watch";
   morphYear();
   chime([1318, 1760, 2093], .04);
-  liveEl.textContent = "Happy New Year! The sheep runs happily into 2027.";
+  liveEl.textContent = STR[lang].liveRun;
 }
 
 function morphYear() {
@@ -787,7 +896,7 @@ function resetCard() {
   subEl.classList.remove("show");
   replayBtn.classList.remove("show");
   hintEl.classList.remove("gone");
-  liveEl.textContent = "2026. Tap anywhere to pass the baton.";
+  liveEl.textContent = STR[lang].liveReset;
 }
 
 /* ---------- update ---------- */
@@ -1590,28 +1699,64 @@ function buildShareUrl(name) {
   const base = (location.origin && location.origin !== "null")
     ? location.origin + location.pathname
     : location.href.split("?")[0].split("#")[0];
-  return base + "?name=" + encodeURIComponent(name);
+  return base + "?name=" + encodeURIComponent(name) + "&lang=" + lang;
 }
 
 function applyRecipientName(name) {
   recipientName = name;
-  dearEl.textContent = "Dear " + name + ",";
+  dearEl.textContent = STR[lang].dear(name);
   document.body.classList.add("has-dear");
+}
+
+/* Apply a language to the whole card (and, in sender mode, the editor).
+   Called on load from the URL param and whenever the sender toggles. */
+function applyLanguage(l) {
+  lang = l === "ja" ? "ja" : "en";
+  const s = STR[lang];
+  document.body.classList.toggle("ja", lang === "ja");
+  document.documentElement.lang = lang;
+  greetingEl.textContent = s.greeting;
+  subEl.textContent = s.sub;
+  hintEl.innerHTML = '<span class="heart" aria-hidden="true">♥</span> ' + s.hint;
+  replayBtn.innerHTML = '<span aria-hidden="true">↺</span> ' + s.replay;
+  editChip.textContent = s.editChip;
+  panelTitleEl.textContent = s.panelTitle;
+  nameLabelEl.textContent = s.nameLabel;
+  nameInput.placeholder = s.placeholder;
+  createBtn.textContent = s.generate;
+  copyBtn.textContent = s.copy;
+  panelNote.textContent = s.note;
+  previewBtn.textContent = s.preview;
+  langEnBtn.classList.toggle("active", lang === "en");
+  langJaBtn.classList.toggle("active", lang === "ja");
+  langEnBtn.setAttribute("aria-pressed", String(lang === "en"));
+  langJaBtn.setAttribute("aria-pressed", String(lang === "ja"));
+  if (recipientName) {
+    dearEl.textContent = s.dear(recipientName);
+    document.title = s.title(recipientName);
+    card.setAttribute("aria-label", s.ariaCard(recipientName));
+  }
+}
+
+function setLang(l) {
+  applyLanguage(l);
+  // keep an already-generated link in sync with the chosen language
+  if (recipientName && shareInput.value) shareInput.value = buildShareUrl(recipientName);
 }
 
 function initPersonalization() {
   const params = new URLSearchParams(location.search);
   const name = sanitizeName(params.get("name") || params.get("to") || "");
+  lang = params.get("lang") === "ja" ? "ja" : "en";
   if (name) {
     // Recipient mode: the editor screen stays hidden (its default state in
     // the markup), so the visitor sees ONLY the animated greeting card.
     document.body.classList.add("personalized");
     applyRecipientName(name);
-    document.title = "Happy New Year, Dear " + name + "!";
-    card.setAttribute("aria-label",
-      "Animated New Year greeting card for " + name + ". A horse passes the baton to a sheep, welcoming 2027. Tap to play.");
+    applyLanguage(lang);
   } else {
     // Sender mode: show the separate editor screen over the card.
+    applyLanguage("en");
     editorScreen.hidden = false;
   }
 }
@@ -1629,8 +1774,8 @@ function handleCreate() {
   shareInput.value = buildShareUrl(name);
   shareRow.hidden = false;
   panelNote.hidden = true;
-  copyMsg.textContent = "Personalized link for " + name + " is ready. Use Copy Link to share it.";
-  copyBtn.textContent = "Copy Link";
+  copyMsg.textContent = STR[lang].readySr(name);
+  copyBtn.textContent = STR[lang].copy;
 }
 
 createForm.addEventListener("submit", e => {
@@ -1663,11 +1808,11 @@ copyBtn.addEventListener("click", async () => {
     shareInput.setSelectionRange(0, 9999);
     try { ok = document.execCommand("copy"); } catch (err2) { ok = false; }
   }
-  copyBtn.textContent = ok ? "Copied ✓" : "Press & hold to copy";
-  copyMsg.textContent = ok ? "Personalized link copied to clipboard." : "Copy failed — select the link and copy it manually.";
+  copyBtn.textContent = ok ? STR[lang].copied : STR[lang].copyFail;
+  copyMsg.textContent = ok ? STR[lang].copiedSr : STR[lang].copyFailSr;
   if (ok) shareInput.blur();
   clearTimeout(copyResetTimer);
-  copyResetTimer = setTimeout(() => { copyBtn.textContent = "Copy Link"; }, 2200);
+  copyResetTimer = setTimeout(() => { copyBtn.textContent = STR[lang].copy; }, 2200);
 });
 
 /* Sender preview flow: editor screen <-> card, without touching the card layout */
@@ -1683,9 +1828,12 @@ editChip.addEventListener("click", e => {
   editChip.hidden = true;
 });
 
+langEnBtn.addEventListener("click", () => setLang("en"));
+langJaBtn.addEventListener("click", () => setLang("ja"));
+
 initPersonalization();
 
-liveEl.textContent = "2026. Tap anywhere to pass the baton.";
+liveEl.textContent = STR[lang].liveReset;
 </script>
 </body>
 </html>
