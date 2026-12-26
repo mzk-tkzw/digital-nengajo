@@ -9,6 +9,10 @@
 /functions
 node_modules
 wrangler.jsonc
+README.md
+.gitignore
+.git/
+.github/
 .git
 .DS_Store
 .npmrc
